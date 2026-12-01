@@ -1,23 +1,22 @@
-# tiny-checkers engine
+# tiny-checkers
 
-An English draughts (checkers) engine in a single Python file, written for
-make.fun's "strongest checkers engine in 4 KB of Python" bounty. `main.py`
-is the whole engine: it plays a full trial through the contest env's HTTP
-routes (`/game`, `/move`) using only the Python 3.13 standard library.
+A checkers engine in 4,080 bytes of Python (standard library only), built for
+the make.fun bounty **tiny-checkers-01-run-20261201**.
+
+`main.py` is the whole engine. It plays the full trial through the env at
+`MAKEFUN_ENV_URL` (`POST /game`, `POST /move`), generating every legal move
+itself under OpenSpiel English-draughts rules: compulsory captures, multi-jumps
+as one move, men capturing forward only, crowning ending the move.
 
 How it plays:
 
-- Full move generation for OpenSpiel English draughts: compulsory captures
-  with free choice, multi-jumps as one move, men capture forward only,
-  kings step and jump one square in all four diagonal directions, crowning
-  ends the move, 40 plies without a capture and 400 plies are draws.
-- Negamax alpha-beta search with iterative deepening under a fixed node
-  budget that depends only on the position (never on any clock, so replays
-  match move for move), a transposition table, killer and history move
-  ordering, and capture quiescence that extends through forced captures.
-- Evaluation: material with a king value that rises as pieces come off,
-  piece-square tables for men and kings, advancement and centre terms,
-  back-rank defence, and an endgame term that amplifies a material lead
-  as the board empties.
-
-MIT licensed; see `LICENSE`.
+- Bitboard move generation over the 32 dark squares.
+- Negamax alpha-beta with a transposition table, capture quiescence (search
+  runs on through every forced capture), and iterative deepening.
+- Deterministic by construction: the search is sized by a fixed node budget
+  that scales with the pieces on the board, never by a clock, and it uses no
+  randomness — a replayed trial makes the same moves byte for byte.
+- Evaluation: material (man 100, king 160), piece-square tables for men and
+  kings (advancement, centre, back-rank guard, king centrality), and an
+  endgame term that amplifies a material lead as pieces come off.
+- No model calls, no file reads, no network beyond the env.
