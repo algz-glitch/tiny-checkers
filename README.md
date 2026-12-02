@@ -1,35 +1,42 @@
-# Tiny Checkers — a compact English draughts engine
+# Tiny Checkers — a compact, full-strength English draughts engine
 
 [![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/algz-glitch/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/algz-glitch/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/algz-glitch/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-An original checkers engine written for
-the make.fun bounty **tiny-checkers-01-run-20261201**.
-It plays English draughts on the 32 dark squares: captures are compulsory,
-a jump continues while it can, and crowning ends the move.
+An original checkers engine built for the make.fun bounty
+**tiny-checkers-01-run-20261201**. It plays English draughts on the 32
+dark squares: captures are compulsory with a free choice among them, a
+jump continues with the same piece while it can, men capture forward
+only, and crowning ends the move.
 
 ## How it plays
 
-- **Bitboards** for men, kings and occupancy, with precomputed step and
-  jump tables; move generation produces whole multi-jump sequences.
-- **Negamax search with PVS** and alpha-beta pruning, a transposition
-  table keyed on the bare position, and capture-only quiescence so a leaf
-  is never a position with a capture still to make.
-- **Move ordering** by transposition-table move, captured material,
-  killers and a history table.
-- **Evaluation**: material (man 100, king 145) plus piece-square tables
-  for men and kings, with a term that grows the leader's edge as pieces
-  come off the board.
-- **Fixed node budget per move** with iterative deepening — no clock
-  reads and no randomness, so every move is a pure function of the
-  position and replays byte for byte.
+- **Bitboards** for the two armies and the king set, with step and jump
+  tables generated from board geometry at startup. Move generation
+  produces complete multi-jump sequences by recursion, removing each
+  jumped piece as it is taken.
+- **Search**: negamax with PVS and alpha-beta pruning under iterative
+  deepening, driven by a fixed budget of 13,000 nodes per move. A
+  transposition table keyed on the bare position is probed before any
+  moves are generated; leaves run a capture-only quiescence search fed
+  by a cheap scan, so a leaf is never a position with a capture still
+  to make, and a side with no move at all scores as a loss.
+- **Move ordering**: transposition-table move first, then captures by
+  the value of what they take, then killers, then history scores.
+- **Evaluation**: material (man 100, king 160) plus formula
+  piece-square terms that reward advancing men and centralised kings;
+  as the board empties, kings gain weight and the material leader's
+  edge is amplified.
+- **Deterministic**: no clock reads and no randomness anywhere — a
+  move is a pure function of the position, so a replayed trial plays
+  out identically.
 
 ## Files
 
-- `main.py` — the engine entrypoint (Python 3.13, standard library only),
-  packed with `makefun compress` from the readable source kept beside it.
-- `engine.py` — the readable source of the engine.
+- `main.py` — the whole engine and its env client (Python 3.13,
+  standard library only), packed with `makefun compress` from a
+  readable source that ships beside the submission bundle.
 - `LICENSE` — MIT.
 
 ## License
